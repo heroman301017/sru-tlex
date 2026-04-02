@@ -1,5 +1,6 @@
 import React, { useState, useMemo, useEffect } from 'react';
-import { Bus, Car, Calendar, MapPin, Clock, AlertCircle, Users, CheckCircle2, Info, Plus, X, Printer, ChevronDown, FileText, Trophy, Activity, Edit } from 'lucide-react';
+import { Bus, Car, Calendar, MapPin, Clock, AlertCircle, Users, CheckCircle2, Info, Plus, X, Printer, ChevronDown, FileText, Trophy, Activity, Edit, ShieldCheck } from 'lucide-react';
+import { motion, AnimatePresence } from 'motion/react';
 
 // --- Types ---
 type VehicleType = 'bus' | 'van';
@@ -20,7 +21,6 @@ interface ScheduleItem {
   matchTime: string;
   departTime: string;
   passengers: number;
-  staffCount?: number;
   assignedVehicles: string[];
   notes: string;
   tripType?: 'round-trip' | 'drop-off' | 'pick-up';
@@ -48,25 +48,25 @@ const VEHICLES: Vehicle[] = [
 // หมายเหตุ: ข้อมูลการแข่งขันหลัก (รอบฝึกซ้อมสามารถเพิ่มได้เองผ่านระบบ)
 const INITIAL_SCHEDULE: ScheduleItem[] = [
   // 6 เม.ย. 69
-  { id: '1', date: '2026-04-06', sport: 'วอลเลย์บอล (ญ/ช)', venue: 'โรงยิม 1', matchTime: '10:00 / 11:00', departTime: '08:00', passengers: 19, staffCount: 3, assignedVehicles: ['van1', 'van2'], notes: 'ช 9 + ญ 10 คน' },
-  { id: '2', date: '2026-04-06', sport: 'แชร์บอล (ญ)', venue: 'โรงยิมฟุตซอล', matchTime: '14:00', departTime: '12:00', passengers: 18, staffCount: 3, assignedVehicles: ['van3', 'van4'], notes: 'ญ 18 คน' },
-  { id: '3', date: '2026-04-06', sport: 'พิธีเปิด + ฟุตบอล (ช) + กรีฑา', venue: 'สนามกีฬากลาง', matchTime: '15:00 / 17:30', departTime: '13:00', passengers: 50, staffCount: 6, assignedVehicles: ['bus1'], notes: 'ฟุตบอล SRU vs สงขลา | กรีฑา 100m, 4x100m' },
-  { id: '4', date: '2026-04-06', sport: 'บาสเกตบอล 3x3 (ญ/ช)', venue: 'โรงยิม 1', matchTime: '18:20 / 19:00', departTime: '16:20', passengers: 13, staffCount: 3, assignedVehicles: ['van5', 'van1'], notes: 'ช 6 + ญ 7 คน' },
+  { id: '1', date: '2026-04-06', sport: 'วอลเลย์บอล (ญ/ช)', venue: 'โรงยิม 1', matchTime: '10:00 / 11:00', departTime: '08:00', passengers: 19, assignedVehicles: ['van1', 'van2'], notes: 'ช 9 + ญ 10 คน' },
+  { id: '2', date: '2026-04-06', sport: 'แชร์บอล (ญ)', venue: 'โรงยิมฟุตซอล', matchTime: '14:00', departTime: '12:00', passengers: 18, assignedVehicles: ['van3', 'van4'], notes: 'ญ 18 คน' },
+  { id: '3', date: '2026-04-06', sport: 'พิธีเปิด + ฟุตบอล (ช) + กรีฑา', venue: 'สนามกีฬากลาง', matchTime: '15:00 / 17:30', departTime: '13:00', passengers: 50, assignedVehicles: ['bus1'], notes: 'ฟุตบอล SRU vs สงขลา | กรีฑา 100m, 4x100m' },
+  { id: '4', date: '2026-04-06', sport: 'บาสเกตบอล 3x3 (ญ/ช)', venue: 'โรงยิม 1', matchTime: '18:20 / 19:00', departTime: '16:20', passengers: 13, assignedVehicles: ['van5', 'van1'], notes: 'ช 6 + ญ 7 คน' },
   
   // 7 เม.ย. 69
-  { id: '5', date: '2026-04-07', sport: 'ฟุตบอล (ช) - สาย A นัดที่ 2', venue: 'สนามกีฬากลาง', matchTime: '16:30', departTime: '14:30', passengers: 20, staffCount: 3, assignedVehicles: ['van2', 'van3'], notes: 'มรภ.ภูเก็ต vs ผู้ชนะคู่ที่ 1' },
-  { id: '6', date: '2026-04-07', sport: 'งานเลี้ยงรับรอง', venue: 'ข้างหอประชุมใหญ่', matchTime: '18:00', departTime: '16:30', passengers: 40, staffCount: 0, assignedVehicles: ['bus1'], notes: 'ผู้บริหารและตัวแทนนักกีฬา' },
+  { id: '5', date: '2026-04-07', sport: 'ฟุตบอล (ช) - สาย A นัดที่ 2', venue: 'สนามกีฬากลาง', matchTime: '16:30', departTime: '14:30', passengers: 20, assignedVehicles: ['van2', 'van3'], notes: 'มรภ.ภูเก็ต vs ผู้ชนะคู่ที่ 1' },
+  { id: '6', date: '2026-04-07', sport: 'งานเลี้ยงรับรอง', venue: 'ข้างหอประชุมใหญ่', matchTime: '18:00', departTime: '16:30', passengers: 40, assignedVehicles: ['bus1'], notes: 'ผู้บริหารและตัวแทนนักกีฬา' },
 
   // 8 เม.ย. 69
-  { id: '7', date: '2026-04-08', sport: 'ฟุตบอล (ช) - สาย A นัดที่ 2', venue: 'สนามกีฬากลาง', matchTime: '18:00', departTime: '16:00', passengers: 20, staffCount: 3, assignedVehicles: ['bus1'], notes: 'ผู้แพ้คู่ที่ 1 vs มรภ.ภูเก็ต' },
-  { id: '8', date: '2026-04-08', sport: 'กรีฑา', venue: 'สนามกีฬากลาง', matchTime: '19:00', departTime: '17:00', passengers: 20, staffCount: 3, assignedVehicles: ['van4', 'van5'], notes: 'วิ่ง 200m, ผลัดต่างระยะ' },
+  { id: '7', date: '2026-04-08', sport: 'ฟุตบอล (ช) - สาย A นัดที่ 2', venue: 'สนามกีฬากลาง', matchTime: '18:00', departTime: '16:00', passengers: 20, assignedVehicles: ['bus1'], notes: 'ผู้แพ้คู่ที่ 1 vs มรภ.ภูเก็ต' },
+  { id: '8', date: '2026-04-08', sport: 'กรีฑา', venue: 'สนามกีฬากลาง', matchTime: '19:00', departTime: '17:00', passengers: 20, assignedVehicles: ['van4', 'van5'], notes: 'วิ่ง 200m, ผลัดต่างระยะ' },
 
   // 9 เม.ย. 69
-  { id: '9', date: '2026-04-09', sport: 'ฟุตบอล (ช) - รอบรองชนะเลิศ', venue: 'สนามกีฬากลาง', matchTime: '17:30 / 19:00', departTime: '15:30', passengers: 20, staffCount: 3, assignedVehicles: ['bus1'], notes: 'ที่ 1 สาย A vs ที่ 2 สาย B' },
-  { id: '10', date: '2026-04-09', sport: 'กรีฑา', venue: 'สนามกีฬากลาง', matchTime: '18:00 - 19:30', departTime: '16:00', passengers: 20, staffCount: 3, assignedVehicles: ['van1', 'van2'], notes: 'วิ่งผลัด 5x80m, ผลัดผสม 4x100m' },
+  { id: '9', date: '2026-04-09', sport: 'ฟุตบอล (ช) - รอบรองชนะเลิศ', venue: 'สนามกีฬากลาง', matchTime: '17:30 / 19:00', departTime: '15:30', passengers: 20, assignedVehicles: ['bus1'], notes: 'ที่ 1 สาย A vs ที่ 2 สาย B' },
+  { id: '10', date: '2026-04-09', sport: 'กรีฑา', venue: 'สนามกีฬากลาง', matchTime: '18:00 - 19:30', departTime: '16:00', passengers: 20, assignedVehicles: ['van1', 'van2'], notes: 'วิ่งผลัด 5x80m, ผลัดผสม 4x100m' },
 
   // 10 เม.ย. 69
-  { id: '11', date: '2026-04-10', sport: 'ฟุตบอล (ช) - รอบชิงชนะเลิศ', venue: 'สนามกีฬากลาง', matchTime: '17:30 / 19:00', departTime: '15:30', passengers: 20, staffCount: 3, assignedVehicles: ['bus1'], notes: 'ชิงอันดับ 3 (17.30) | ชิงชนะเลิศ (19.00)' },
+  { id: '11', date: '2026-04-10', sport: 'ฟุตบอล (ช) - รอบชิงชนะเลิศ', venue: 'สนามกีฬากลาง', matchTime: '17:30 / 19:00', departTime: '15:30', passengers: 20, assignedVehicles: ['bus1'], notes: 'ชิงอันดับ 3 (17.30) | ชิงชนะเลิศ (19.00)' },
 ];
 
 const DATES = ['2026-04-06', '2026-04-07', '2026-04-08', '2026-04-09', '2026-04-10'];
@@ -78,29 +78,32 @@ const INITIAL_MATCHES: MatchItem[] = [
   { id: 'm3', date: '2026-04-06', sport: 'แชร์บอล', event: 'ทีมหญิง', athletesCount: 18, status: 'รอบแรก' },
   { id: 'm4', date: '2026-04-06', sport: 'ฟุตบอล', event: 'ทีมชาย สาย A นัดที่ 1', athletesCount: 20, status: 'รอบแรก' },
   { id: 'm5', date: '2026-04-06', sport: 'กรีฑา', event: '100m, 4x100m', athletesCount: 10, status: 'รอบคัดเลือก' },
-  { id: 'm6', date: '2026-04-06', sport: 'บาสเกตบอล 3x3', event: 'ทีมหญิง', athletesCount: 7, status: 'รอบแรก' },
-  { id: 'm7', date: '2026-04-06', sport: 'บาสเกตบอล 3x3', event: 'ทีมชาย', athletesCount: 6, status: 'รอบแรก' },
-
+  { id: 'm6', date: '2026-04-06', sport: 'บาสเกตบอล 3x3', event: 'ทีมหญิง', athletesCount: 4, status: 'รอบแรก' },
+  { id: 'm7', date: '2026-04-06', sport: 'บาสเกตบอล 3x3', event: 'ทีมชาย', athletesCount: 4, status: 'รอบแรก' },
   // 7 เม.ย. 69
   { id: 'm8', date: '2026-04-07', sport: 'ฟุตบอล', event: 'ทีมชาย สาย A นัดที่ 2', athletesCount: 20, status: 'รอบแรก' },
-
   // 8 เม.ย. 69
   { id: 'm9', date: '2026-04-08', sport: 'ฟุตบอล', event: 'ทีมชาย สาย A นัดที่ 3', athletesCount: 20, status: 'รอบแรก' },
   { id: 'm10', date: '2026-04-08', sport: 'กรีฑา', event: 'วิ่ง 200m, ผลัดต่างระยะ', athletesCount: 20, status: 'รอบคัดเลือก' },
-
   // 9 เม.ย. 69
   { id: 'm11', date: '2026-04-09', sport: 'ฟุตบอล', event: 'ทีมชาย', athletesCount: 20, status: 'รอบรองชนะเลิศ' },
   { id: 'm12', date: '2026-04-09', sport: 'กรีฑา', event: 'วิ่งผลัด 5x80m, ผลัดผสม 4x100m', athletesCount: 20, status: 'ชิงชนะเลิศ' },
-
   // 10 เม.ย. 69
   { id: 'm13', date: '2026-04-10', sport: 'ฟุตบอล', event: 'ทีมชาย', athletesCount: 20, status: 'ชิงชนะเลิศ' },
 ];
 
 export default function App() {
-  const [activeTab, setActiveTab] = useState<'transport' | 'matches'>('transport');
+  const [activeTab, setActiveTab] = useState<'transport' | 'matches' | 'summary'>('transport');
   const [schedules, setSchedules] = useState<ScheduleItem[]>(INITIAL_SCHEDULE);
   const [matches, setMatches] = useState<MatchItem[]>(INITIAL_MATCHES);
   const [selectedDate, setSelectedDate] = useState<string>(DATES[0]);
+  
+  // Summary Filter State
+  const [summaryFilter, setSummaryFilter] = useState({
+    sport: '',
+    vehicleId: '',
+    date: ''
+  });
   
   // Print State
   const [showPrintMenu, setShowPrintMenu] = useState(false);
@@ -147,14 +150,13 @@ export default function App() {
       matchTime: newTrip.matchTime,
       departTime: newTrip.departTime,
       passengers: newTrip.passengers,
-      staffCount: newTrip.staffCount,
       assignedVehicles: [],
       notes: newTrip.notes,
       tripType: newTrip.tripType
     };
     setSchedules(prev => [...prev, trip]);
     setShowAddForm(false);
-    setNewTrip({ sport: 'ฝึกซ้อม...', venue: '', matchTime: '', departTime: '', passengers: 10, staffCount: 3, notes: '', tripType: 'round-trip' });
+    setNewTrip({ sport: 'ฝึกซ้อม...', venue: '', matchTime: '', departTime: '', passengers: 10, notes: '', tripType: 'round-trip' });
   };
 
   const handleDeleteTrip = (id: string) => {
@@ -220,13 +222,31 @@ export default function App() {
 
   // Handle vehicle assignment toggle
   const toggleVehicle = (scheduleId: string, vehicleId: string) => {
+    const vehicle = VEHICLES.find(v => v.id === vehicleId);
+    if (!vehicle) return;
+
+    const used = vehicleUsage[vehicleId] || 0;
+    const isAssigned = schedules.find(s => s.id === scheduleId)?.assignedVehicles.includes(vehicleId);
+
+    // Enforce vehicle logic
+    if (!isAssigned) {
+      if (vehicle.type === 'bus' && used >= vehicle.maxTrips) {
+        if (!window.confirm('รถบัสวิ่งครบโควตาแล้ว ต้องการเพิ่มเที่ยววิ่งพิเศษเพื่อรับนักกีฬาตกค้างใช่หรือไม่?')) {
+          return;
+        }
+      } else if (['van1', 'van2', 'van3'].includes(vehicleId) && used >= 3) {
+        alert('รถตู้คันนี้วิ่งครบ 3 รอบแล้ว กรุณาใช้รถตู้คันที่ 4 หรือ 5 แทน');
+        return;
+      }
+    }
+
     setSchedules(prev => prev.map(s => {
       if (s.id !== scheduleId) return s;
       
-      const isAssigned = s.assignedVehicles.includes(vehicleId);
+      const isCurrentlyAssigned = s.assignedVehicles.includes(vehicleId);
       let newAssigned = [...s.assignedVehicles];
       
-      if (isAssigned) {
+      if (isCurrentlyAssigned) {
         newAssigned = newAssigned.filter(id => id !== vehicleId);
       } else {
         newAssigned.push(vehicleId);
@@ -240,13 +260,6 @@ export default function App() {
   const updatePassengers = (scheduleId: string, count: number) => {
     setSchedules(prev => prev.map(s => 
       s.id === scheduleId ? { ...s, passengers: count } : s
-    ));
-  };
-
-  // Handle staff count change
-  const updateStaffCount = (scheduleId: string, count: number) => {
-    setSchedules(prev => prev.map(s => 
-      s.id === scheduleId ? { ...s, staffCount: count } : s
     ));
   };
 
@@ -269,6 +282,28 @@ export default function App() {
     }
     return () => document.removeEventListener('click', handleClickOutside);
   }, [showPrintMenu]);
+
+  const filteredSummarySchedules = useMemo(() => {
+    return schedules.filter(s => {
+      const matchSport = !summaryFilter.sport || s.sport.toLowerCase().includes(summaryFilter.sport.toLowerCase());
+      const matchVehicle = !summaryFilter.vehicleId || s.assignedVehicles.includes(summaryFilter.vehicleId);
+      const matchDate = !summaryFilter.date || s.date === summaryFilter.date;
+      return matchSport && matchVehicle && matchDate;
+    }).sort((a, b) => a.date.localeCompare(b.date) || a.departTime.localeCompare(b.departTime));
+  }, [schedules, summaryFilter]);
+
+  const handleShare = () => {
+    if (navigator.share) {
+      navigator.share({
+        title: 'SRU Transport Dashboard',
+        text: 'ตรวจสอบตารางการเดินรถและรายการแข่งขันนักกีฬา',
+        url: window.location.href,
+      }).catch(console.error);
+    } else {
+      navigator.clipboard.writeText(window.location.href);
+      alert('คัดลอกลิงก์ไปยังคลิปบอร์ดแล้ว');
+    }
+  };
 
   // Dashboard Metrics
   const totalVanTripsUsed = VEHICLES.filter(v => v.type === 'van').reduce((acc, v) => acc + vehicleUsage[v.id], 0);
@@ -381,15 +416,15 @@ export default function App() {
               จัดการรถรับ-ส่ง
             </button>
             <button
-              onClick={() => setActiveTab('matches')}
+              onClick={() => setActiveTab('summary')}
               className={`px-6 py-3 font-medium text-sm flex items-center gap-2 border-b-2 transition-colors ${
-                activeTab === 'matches'
+                activeTab === 'summary'
                   ? 'border-blue-600 text-blue-600'
                   : 'border-transparent text-slate-500 hover:text-slate-700 hover:border-slate-300'
               }`}
             >
-              <Trophy className="w-4 h-4" />
-              ข้อมูลการแข่งขัน
+              <Activity className="w-4 h-4" />
+              แดชบอร์ดสรุปข้อมูล
             </button>
           </div>
 
@@ -493,9 +528,8 @@ export default function App() {
                         return sum + (v ? v.capacity : 0);
                       }, 0);
                       
-                      const totalPassengers = schedule.passengers + (schedule.staffCount || 0);
-                      const isOverCapacity = totalPassengers > currentCapacity;
-                      const seatsRemaining = currentCapacity - totalPassengers;
+                      const isOverCapacity = schedule.passengers > currentCapacity;
+                      const seatsRemaining = currentCapacity - schedule.passengers;
 
                       return (
                         <tr key={schedule.id} className="hover:bg-slate-50 transition-colors print:hover:bg-white">
@@ -529,18 +563,6 @@ export default function App() {
                               <span className="hidden print:inline font-bold">{schedule.passengers}</span>
                               <span className="text-sm text-slate-500 print:text-black">คน</span>
                             </div>
-                            <div className="flex items-center gap-2 mt-2">
-                              <span className="text-xs text-slate-500 w-12">จนท.:</span>
-                              <input 
-                                type="number" 
-                                min="0"
-                                value={schedule.staffCount || 0}
-                                onChange={(e) => updateStaffCount(schedule.id, parseInt(e.target.value) || 0)}
-                                className="w-16 p-1 border border-slate-300 rounded text-center text-sm focus:ring-2 focus:ring-blue-500 outline-none print:hidden"
-                              />
-                              <span className="hidden print:inline font-bold">{schedule.staffCount || 0}</span>
-                              <span className="text-sm text-slate-500 print:text-black">คน</span>
-                            </div>
                           </td>
                           <td className="p-4 align-top">
                             <div className="space-y-3">
@@ -550,11 +572,11 @@ export default function App() {
                               }`}>
                                 <div className="flex items-center gap-2 font-medium">
                                   {isOverCapacity ? <AlertCircle className="w-4 h-4" /> : <CheckCircle2 className="w-4 h-4" />}
-                                  ความจุรวม: {currentCapacity} ที่นั่ง
+                                  ความจุ: {currentCapacity} ที่นั่ง
                                 </div>
                                 <div className="text-xs">
                                   {isOverCapacity 
-                                    ? `ขาดอีก ${totalPassengers - currentCapacity} ที่นั่ง` 
+                                    ? `ขาดอีก ${schedule.passengers - currentCapacity} ที่นั่ง` 
                                     : `ว่าง ${seatsRemaining} ที่นั่ง`}
                                 </div>
                               </div>
@@ -638,11 +660,16 @@ export default function App() {
                     const percentage = (used / bus.maxTrips) * 100;
                     const isFull = used >= bus.maxTrips;
                     
+                    // Find trips for this bus on the selected date
+                    const busTrips = dailySchedules
+                      .filter(s => s.assignedVehicles.includes(bus.id))
+                      .sort((a, b) => a.departTime.localeCompare(b.departTime));
+
                     return (
-                      <div key={bus.id} className="space-y-1.5">
+                      <div key={bus.id} className="space-y-2 p-3 bg-white rounded-lg border border-slate-100 shadow-sm">
                         <div className="flex justify-between text-sm">
-                          <span className="font-medium text-slate-700">{bus.name}</span>
-                          <span className={isFull ? 'text-red-500 font-bold' : 'text-slate-500'}>
+                          <span className="font-bold text-slate-800">{bus.name}</span>
+                          <span className={isFull ? 'text-red-600 font-bold' : 'text-slate-500'}>
                             {used} / {bus.maxTrips} เที่ยว
                           </span>
                         </div>
@@ -654,6 +681,27 @@ export default function App() {
                             style={{ width: `${percentage}%` }}
                           />
                         </div>
+                        
+                        {/* Trip Details */}
+                        {busTrips.length > 0 && (
+                          <div className="mt-2 space-y-1.5 border-t border-slate-50 pt-2">
+                            {busTrips.map((trip, idx) => (
+                              <div key={trip.id} className="text-[11px] flex flex-col bg-slate-50 p-1.5 rounded border border-slate-100">
+                                <div className="flex justify-between items-center mb-0.5">
+                                  <span className="font-bold text-indigo-700">รอบที่ {idx + 1}</span>
+                                  <span className="text-slate-500 font-medium">{trip.departTime} น.</span>
+                                </div>
+                                <div className="text-slate-700 truncate">
+                                  <span className="font-medium">{trip.sport}</span>
+                                </div>
+                                <div className="text-slate-500 truncate flex items-center gap-1">
+                                  <MapPin className="w-2.5 h-2.5" />
+                                  {trip.venue}
+                                </div>
+                              </div>
+                            ))}
+                          </div>
+                        )}
                       </div>
                     );
                   })}
@@ -666,11 +714,16 @@ export default function App() {
                     const percentage = (used / van.maxTrips) * 100;
                     const isFull = used >= van.maxTrips;
                     
+                    // Find trips for this van on the selected date
+                    const vanTrips = dailySchedules
+                      .filter(s => s.assignedVehicles.includes(van.id))
+                      .sort((a, b) => a.departTime.localeCompare(b.departTime));
+
                     return (
-                      <div key={van.id} className="space-y-1.5">
+                      <div key={van.id} className="space-y-2 p-3 bg-white rounded-lg border border-slate-100 shadow-sm">
                         <div className="flex justify-between text-sm">
-                          <span className="font-medium text-slate-700">{van.name}</span>
-                          <span className={isFull ? 'text-red-500 font-bold' : 'text-slate-500'}>
+                          <span className="font-bold text-slate-800">{van.name}</span>
+                          <span className={isFull ? 'text-red-600 font-bold' : 'text-slate-500'}>
                             {used} / {van.maxTrips} เที่ยว
                           </span>
                         </div>
@@ -682,6 +735,27 @@ export default function App() {
                             style={{ width: `${percentage}%` }}
                           />
                         </div>
+                        
+                        {/* Trip Details */}
+                        {vanTrips.length > 0 && (
+                          <div className="mt-2 space-y-1.5 border-t border-slate-50 pt-2">
+                            {vanTrips.map((trip, idx) => (
+                              <div key={trip.id} className="text-[11px] flex flex-col bg-slate-50 p-1.5 rounded border border-slate-100">
+                                <div className="flex justify-between items-center mb-0.5">
+                                  <span className="font-bold text-blue-700">รอบที่ {idx + 1}</span>
+                                  <span className="text-slate-500 font-medium">{trip.departTime} น.</span>
+                                </div>
+                                <div className="text-slate-700 truncate">
+                                  <span className="font-medium">{trip.sport}</span>
+                                </div>
+                                <div className="text-slate-500 truncate flex items-center gap-1">
+                                  <MapPin className="w-2.5 h-2.5" />
+                                  {trip.venue}
+                                </div>
+                              </div>
+                            ))}
+                          </div>
+                        )}
                       </div>
                     );
                   })}
@@ -699,6 +773,195 @@ export default function App() {
 
           </div>
           </>
+          )}
+
+          {activeTab === 'summary' && (
+            <div className="space-y-8">
+              {/* Dashboard Header */}
+              <div className="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
+                <div className="flex flex-col md:flex-row justify-between items-center gap-6">
+                  <div>
+                    <h2 className="text-2xl font-bold text-slate-800">แดชบอร์ดสรุปการเดินรถ</h2>
+                    <p className="text-slate-500">ภาพรวมการใช้งานรถและจำนวนนักกีฬาในแต่ละวัน</p>
+                  </div>
+                  <div className="flex items-center gap-3">
+                    <button 
+                      onClick={handleShare}
+                      className="flex items-center gap-2 bg-indigo-600 text-white px-4 py-2 rounded-md hover:bg-indigo-700 transition-colors shadow-sm"
+                    >
+                      <Activity className="w-4 h-4" />
+                      แชร์ข้อมูล
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              {/* High-level Metrics */}
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div className="bg-gradient-to-br from-blue-600 to-blue-700 rounded-xl shadow-md p-6 text-white">
+                  <div className="flex justify-between items-start mb-4">
+                    <div className="p-2 bg-white/20 rounded-lg">
+                      <Bus className="w-6 h-6" />
+                    </div>
+                    <span className="text-xs font-medium bg-white/20 px-2 py-1 rounded">ทั้งหมด</span>
+                  </div>
+                  <p className="text-3xl font-bold">{schedules.length}</p>
+                  <p className="text-blue-100 text-sm">จำนวนเที่ยววิ่งทั้งหมด</p>
+                </div>
+                
+                <div className="bg-gradient-to-br from-emerald-600 to-emerald-700 rounded-xl shadow-md p-6 text-white">
+                  <div className="flex justify-between items-start mb-4">
+                    <div className="p-2 bg-white/20 rounded-lg">
+                      <Users className="w-6 h-6" />
+                    </div>
+                    <span className="text-xs font-medium bg-white/20 px-2 py-1 rounded">สะสม</span>
+                  </div>
+                  <p className="text-3xl font-bold">{schedules.reduce((sum, s) => sum + s.passengers, 0)}</p>
+                  <p className="text-emerald-100 text-sm">จำนวนนักกีฬารวมทุกเที่ยว</p>
+                </div>
+
+                <div className="bg-gradient-to-br from-amber-600 to-amber-700 rounded-xl shadow-md p-6 text-white">
+                  <div className="flex justify-between items-start mb-4">
+                    <div className="p-2 bg-white/20 rounded-lg">
+                      <Calendar className="w-6 h-6" />
+                    </div>
+                    <span className="text-xs font-medium bg-white/20 px-2 py-1 rounded">เฉลี่ย</span>
+                  </div>
+                  <p className="text-3xl font-bold">{(schedules.length / DATES.length).toFixed(1)}</p>
+                  <p className="text-amber-100 text-sm">เที่ยววิ่งเฉลี่ยต่อวัน</p>
+                </div>
+              </div>
+
+              {/* Daily Summary Table */}
+              <div className="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+                <div className="p-5 border-b border-slate-200 bg-slate-50">
+                  <h3 className="font-bold text-slate-800">ตารางสรุปการเดินรถรายวัน</h3>
+                </div>
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left border-collapse">
+                    <thead>
+                      <tr className="bg-slate-50 text-slate-500 text-sm border-b border-slate-200">
+                        <th className="p-4 font-medium">วันที่</th>
+                        <th className="p-4 font-medium text-center">จำนวนเที่ยววิ่ง</th>
+                        <th className="p-4 font-medium text-center">จำนวนนักกีฬารวม</th>
+                        <th className="p-4 font-medium">กีฬาที่แข่งขัน</th>
+                        <th className="p-4 font-medium text-center">การจัดรถ</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-100">
+                      {DATES.map(date => {
+                        const dayTrips = schedules.filter(s => s.date === date);
+                        const dayAthletes = dayTrips.reduce((sum, s) => sum + s.passengers, 0);
+                        const daySports = Array.from(new Set(dayTrips.map(s => s.sport.split(' ')[0]))).join(', ');
+                        const vanCount = dayTrips.reduce((sum, s) => sum + s.assignedVehicles.filter(v => v.startsWith('van')).length, 0);
+                        const busCount = dayTrips.reduce((sum, s) => sum + s.assignedVehicles.filter(v => v.startsWith('bus')).length, 0);
+
+                        return (
+                          <tr key={date} className="hover:bg-slate-50 transition-colors cursor-pointer" onClick={() => setSummaryFilter({...summaryFilter, date: date})}>
+                            <td className="p-4">
+                              <div className="font-bold text-slate-800">
+                                {new Date(date).toLocaleDateString('th-TH', { day: 'numeric', month: 'short' })}
+                              </div>
+                              <div className="text-xs text-slate-400">เมษายน 2569</div>
+                            </td>
+                            <td className="p-4 text-center">
+                              <span className="px-2 py-1 bg-blue-50 text-blue-700 rounded-md font-bold text-sm">
+                                {dayTrips.length} เที่ยว
+                              </span>
+                            </td>
+                            <td className="p-4 text-center font-bold text-slate-700">
+                              {dayAthletes} คน
+                            </td>
+                            <td className="p-4 text-sm text-slate-600">
+                              {daySports || '-'}
+                            </td>
+                            <td className="p-4 text-center">
+                              <div className="flex flex-col items-center gap-1">
+                                {busCount > 0 && <span className="text-[10px] bg-indigo-50 text-indigo-700 px-1.5 py-0.5 rounded border border-indigo-100">บัส {busCount} รอบ</span>}
+                                {vanCount > 0 && <span className="text-[10px] bg-blue-50 text-blue-700 px-1.5 py-0.5 rounded border border-blue-100">ตู้ {vanCount} รอบ</span>}
+                              </div>
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              {/* Detailed View */}
+              {summaryFilter.date && (
+                <motion.div 
+                  initial={{ opacity: 0, scale: 0.95 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  className="space-y-6"
+                >
+                  <div className="bg-white rounded-xl shadow-lg border-2 border-blue-500 overflow-hidden">
+                    <div className="p-5 border-b border-slate-200 bg-blue-50 flex justify-between items-center">
+                      <h2 className="text-lg font-bold text-blue-900 flex items-center gap-2">
+                        <Clock className="w-5 h-5" />
+                        รายละเอียดวันที่ {new Date(summaryFilter.date).toLocaleDateString('th-TH', { day: 'numeric', month: 'long', year: 'numeric' })}
+                      </h2>
+                      <button 
+                        onClick={() => setSummaryFilter({...summaryFilter, date: ''})}
+                        className="text-sm bg-white text-blue-600 px-3 py-1 rounded-md border border-blue-200 hover:bg-blue-50 font-bold"
+                      >
+                        ปิดหน้านี้
+                      </button>
+                    </div>
+                    <div className="overflow-x-auto">
+                      <table className="w-full text-left border-collapse">
+                        <thead>
+                          <tr className="bg-slate-50 text-slate-500 text-sm border-b border-slate-200">
+                            <th className="p-4 font-medium">เวลา</th>
+                            <th className="p-4 font-medium">กีฬา / กิจกรรม</th>
+                            <th className="p-4 font-medium">สถานที่</th>
+                            <th className="p-4 font-medium">รถที่ใช้</th>
+                            <th className="p-4 font-medium text-center">นักกีฬา</th>
+                            <th className="p-4 font-medium text-center">สถานะ</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-slate-100">
+                          {schedules.filter(s => s.date === summaryFilter.date).sort((a,b) => a.departTime.localeCompare(b.departTime)).map((s) => {
+                            const currentCapacity = s.assignedVehicles.reduce((sum, vId) => {
+                              const v = VEHICLES.find(v => v.id === vId);
+                              return sum + (v ? v.capacity : 0);
+                            }, 0);
+                            const isOver = s.passengers > currentCapacity;
+                            
+                            return (
+                              <tr key={s.id} className="hover:bg-slate-50 transition-colors">
+                                <td className="p-4 text-sm text-blue-700 font-bold">{s.departTime} น.</td>
+                                <td className="p-4 text-sm font-medium">{s.sport}</td>
+                                <td className="p-4 text-sm text-slate-500">{s.venue}</td>
+                                <td className="p-4">
+                                  <div className="flex flex-wrap gap-1">
+                                    {s.assignedVehicles.map(vId => (
+                                      <span key={vId} className="px-2 py-0.5 bg-slate-100 text-slate-600 text-[10px] rounded border border-slate-200">
+                                        {VEHICLES.find(v => v.id === vId)?.name}
+                                      </span>
+                                    ))}
+                                    {s.assignedVehicles.length === 0 && <span className="text-xs text-slate-400 italic">ยังไม่จัดรถ</span>}
+                                  </div>
+                                </td>
+                                <td className="p-4 text-center font-bold text-slate-800">{s.passengers}</td>
+                                <td className="p-4 text-center">
+                                  <span className={`inline-flex items-center justify-center px-2.5 py-0.5 rounded-full text-xs font-bold ${
+                                    isOver ? 'bg-red-100 text-red-700' : 'bg-emerald-100 text-emerald-700'
+                                  }`}>
+                                    {isOver ? `ขาด ${s.passengers - currentCapacity}` : `ว่าง ${currentCapacity - s.passengers}`}
+                                  </span>
+                                </td>
+                              </tr>
+                            );
+                          })}
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                </motion.div>
+              )}
+            </div>
           )}
 
           {activeTab === 'matches' && (
@@ -940,10 +1203,6 @@ export default function App() {
                   <label className="block text-sm font-medium text-slate-700 mb-1">จำนวนนักกีฬา</label>
                   <input required type="number" min="0" value={newTrip.passengers} onChange={e => setNewTrip({...newTrip, passengers: parseInt(e.target.value) || 0})} className="w-full p-2 border border-slate-300 rounded-md focus:ring-2 focus:ring-blue-500 outline-none" />
                 </div>
-                <div>
-                  <label className="block text-sm font-medium text-slate-700 mb-1">จำนวน จนท.</label>
-                  <input required type="number" min="0" value={newTrip.staffCount} onChange={e => setNewTrip({...newTrip, staffCount: parseInt(e.target.value) || 0})} className="w-full p-2 border border-slate-300 rounded-md focus:ring-2 focus:ring-blue-500 outline-none" />
-                </div>
               </div>
               <div className="grid grid-cols-2 gap-4">
                 <div>
@@ -1040,7 +1299,10 @@ export default function App() {
                           )}
                         </td>
                         <td className="p-3 border-r border-slate-300">{schedule.venue}</td>
-                        <td className="p-3 border-r border-slate-300 text-center">{schedule.passengers + (schedule.staffCount || 0)}</td>
+                        <td className="p-3 border-r border-slate-300 text-center">
+                          <div>นกฬ: {schedule.passengers}</div>
+                          <div className="text-[10px] text-slate-500">จนท: {schedule.staffCount || 0}</div>
+                        </td>
                         <td className="p-3 text-sm">{schedule.notes || '-'}</td>
                       </tr>
                     ))}
