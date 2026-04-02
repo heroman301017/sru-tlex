@@ -20,8 +20,10 @@ interface ScheduleItem {
   matchTime: string;
   departTime: string;
   passengers: number;
+  staffCount?: number;
   assignedVehicles: string[];
   notes: string;
+  tripType?: 'round-trip' | 'drop-off' | 'pick-up';
 }
 
 interface MatchItem {
@@ -46,25 +48,25 @@ const VEHICLES: Vehicle[] = [
 // หมายเหตุ: ข้อมูลการแข่งขันหลัก (รอบฝึกซ้อมสามารถเพิ่มได้เองผ่านระบบ)
 const INITIAL_SCHEDULE: ScheduleItem[] = [
   // 6 เม.ย. 69
-  { id: '1', date: '2026-04-06', sport: 'วอลเลย์บอล (ญ/ช)', venue: 'โรงยิม 1', matchTime: '10:00 / 11:00', departTime: '08:00', passengers: 19, assignedVehicles: ['van1', 'van2'], notes: 'ช 9 + ญ 10 คน' },
-  { id: '2', date: '2026-04-06', sport: 'แชร์บอล (ญ)', venue: 'โรงยิมฟุตซอล', matchTime: '14:00', departTime: '12:00', passengers: 18, assignedVehicles: ['van3', 'van4'], notes: 'ญ 18 คน' },
-  { id: '3', date: '2026-04-06', sport: 'พิธีเปิด + ฟุตบอล (ช) + กรีฑา', venue: 'สนามกีฬากลาง', matchTime: '15:00 / 17:30', departTime: '13:00', passengers: 50, assignedVehicles: ['bus1'], notes: 'ฟุตบอล SRU vs สงขลา | กรีฑา 100m, 4x100m' },
-  { id: '4', date: '2026-04-06', sport: 'บาสเกตบอล 3x3 (ญ/ช)', venue: 'โรงยิม 1', matchTime: '18:20 / 19:00', departTime: '16:20', passengers: 13, assignedVehicles: ['van5', 'van1'], notes: 'ช 6 + ญ 7 คน' },
+  { id: '1', date: '2026-04-06', sport: 'วอลเลย์บอล (ญ/ช)', venue: 'โรงยิม 1', matchTime: '10:00 / 11:00', departTime: '08:00', passengers: 19, staffCount: 3, assignedVehicles: ['van1', 'van2'], notes: 'ช 9 + ญ 10 คน' },
+  { id: '2', date: '2026-04-06', sport: 'แชร์บอล (ญ)', venue: 'โรงยิมฟุตซอล', matchTime: '14:00', departTime: '12:00', passengers: 18, staffCount: 3, assignedVehicles: ['van3', 'van4'], notes: 'ญ 18 คน' },
+  { id: '3', date: '2026-04-06', sport: 'พิธีเปิด + ฟุตบอล (ช) + กรีฑา', venue: 'สนามกีฬากลาง', matchTime: '15:00 / 17:30', departTime: '13:00', passengers: 50, staffCount: 6, assignedVehicles: ['bus1'], notes: 'ฟุตบอล SRU vs สงขลา | กรีฑา 100m, 4x100m' },
+  { id: '4', date: '2026-04-06', sport: 'บาสเกตบอล 3x3 (ญ/ช)', venue: 'โรงยิม 1', matchTime: '18:20 / 19:00', departTime: '16:20', passengers: 13, staffCount: 3, assignedVehicles: ['van5', 'van1'], notes: 'ช 6 + ญ 7 คน' },
   
   // 7 เม.ย. 69
-  { id: '5', date: '2026-04-07', sport: 'ฟุตบอล (ช) - สาย A นัดที่ 2', venue: 'สนามกีฬากลาง', matchTime: '16:30', departTime: '14:30', passengers: 20, assignedVehicles: ['van2', 'van3'], notes: 'มรภ.ภูเก็ต vs ผู้ชนะคู่ที่ 1' },
-  { id: '6', date: '2026-04-07', sport: 'งานเลี้ยงรับรอง', venue: 'ข้างหอประชุมใหญ่', matchTime: '18:00', departTime: '16:30', passengers: 40, assignedVehicles: ['bus1'], notes: 'ผู้บริหารและตัวแทนนักกีฬา' },
+  { id: '5', date: '2026-04-07', sport: 'ฟุตบอล (ช) - สาย A นัดที่ 2', venue: 'สนามกีฬากลาง', matchTime: '16:30', departTime: '14:30', passengers: 20, staffCount: 3, assignedVehicles: ['van2', 'van3'], notes: 'มรภ.ภูเก็ต vs ผู้ชนะคู่ที่ 1' },
+  { id: '6', date: '2026-04-07', sport: 'งานเลี้ยงรับรอง', venue: 'ข้างหอประชุมใหญ่', matchTime: '18:00', departTime: '16:30', passengers: 40, staffCount: 0, assignedVehicles: ['bus1'], notes: 'ผู้บริหารและตัวแทนนักกีฬา' },
 
   // 8 เม.ย. 69
-  { id: '7', date: '2026-04-08', sport: 'ฟุตบอล (ช) - สาย A นัดที่ 2', venue: 'สนามกีฬากลาง', matchTime: '18:00', departTime: '16:00', passengers: 20, assignedVehicles: ['bus1'], notes: 'ผู้แพ้คู่ที่ 1 vs มรภ.ภูเก็ต' },
-  { id: '8', date: '2026-04-08', sport: 'กรีฑา', venue: 'สนามกีฬากลาง', matchTime: '19:00', departTime: '17:00', passengers: 20, assignedVehicles: ['van4', 'van5'], notes: 'วิ่ง 200m, ผลัดต่างระยะ' },
+  { id: '7', date: '2026-04-08', sport: 'ฟุตบอล (ช) - สาย A นัดที่ 2', venue: 'สนามกีฬากลาง', matchTime: '18:00', departTime: '16:00', passengers: 20, staffCount: 3, assignedVehicles: ['bus1'], notes: 'ผู้แพ้คู่ที่ 1 vs มรภ.ภูเก็ต' },
+  { id: '8', date: '2026-04-08', sport: 'กรีฑา', venue: 'สนามกีฬากลาง', matchTime: '19:00', departTime: '17:00', passengers: 20, staffCount: 3, assignedVehicles: ['van4', 'van5'], notes: 'วิ่ง 200m, ผลัดต่างระยะ' },
 
   // 9 เม.ย. 69
-  { id: '9', date: '2026-04-09', sport: 'ฟุตบอล (ช) - รอบรองชนะเลิศ', venue: 'สนามกีฬากลาง', matchTime: '17:30 / 19:00', departTime: '15:30', passengers: 20, assignedVehicles: ['bus1'], notes: 'ที่ 1 สาย A vs ที่ 2 สาย B' },
-  { id: '10', date: '2026-04-09', sport: 'กรีฑา', venue: 'สนามกีฬากลาง', matchTime: '18:00 - 19:30', departTime: '16:00', passengers: 20, assignedVehicles: ['van1', 'van2'], notes: 'วิ่งผลัด 5x80m, ผลัดผสม 4x100m' },
+  { id: '9', date: '2026-04-09', sport: 'ฟุตบอล (ช) - รอบรองชนะเลิศ', venue: 'สนามกีฬากลาง', matchTime: '17:30 / 19:00', departTime: '15:30', passengers: 20, staffCount: 3, assignedVehicles: ['bus1'], notes: 'ที่ 1 สาย A vs ที่ 2 สาย B' },
+  { id: '10', date: '2026-04-09', sport: 'กรีฑา', venue: 'สนามกีฬากลาง', matchTime: '18:00 - 19:30', departTime: '16:00', passengers: 20, staffCount: 3, assignedVehicles: ['van1', 'van2'], notes: 'วิ่งผลัด 5x80m, ผลัดผสม 4x100m' },
 
   // 10 เม.ย. 69
-  { id: '11', date: '2026-04-10', sport: 'ฟุตบอล (ช) - รอบชิงชนะเลิศ', venue: 'สนามกีฬากลาง', matchTime: '17:30 / 19:00', departTime: '15:30', passengers: 20, assignedVehicles: ['bus1'], notes: 'ชิงอันดับ 3 (17.30) | ชิงชนะเลิศ (19.00)' },
+  { id: '11', date: '2026-04-10', sport: 'ฟุตบอล (ช) - รอบชิงชนะเลิศ', venue: 'สนามกีฬากลาง', matchTime: '17:30 / 19:00', departTime: '15:30', passengers: 20, staffCount: 3, assignedVehicles: ['bus1'], notes: 'ชิงอันดับ 3 (17.30) | ชิงชนะเลิศ (19.00)' },
 ];
 
 const DATES = ['2026-04-06', '2026-04-07', '2026-04-08', '2026-04-09', '2026-04-10'];
@@ -130,7 +132,9 @@ export default function App() {
     matchTime: '',
     departTime: '',
     passengers: 10,
-    notes: 'สแตนด์บายรอรับกลับ (ไป-กลับ)'
+    staffCount: 3,
+    notes: '',
+    tripType: 'round-trip' as 'round-trip' | 'drop-off' | 'pick-up'
   });
 
   const handleAddTrip = (e: React.FormEvent) => {
@@ -143,12 +147,14 @@ export default function App() {
       matchTime: newTrip.matchTime,
       departTime: newTrip.departTime,
       passengers: newTrip.passengers,
+      staffCount: newTrip.staffCount,
       assignedVehicles: [],
-      notes: newTrip.notes
+      notes: newTrip.notes,
+      tripType: newTrip.tripType
     };
     setSchedules(prev => [...prev, trip]);
     setShowAddForm(false);
-    setNewTrip({ sport: 'ฝึกซ้อม...', venue: '', matchTime: '', departTime: '', passengers: 10, notes: 'สแตนด์บายรอรับกลับ (ไป-กลับ)' });
+    setNewTrip({ sport: 'ฝึกซ้อม...', venue: '', matchTime: '', departTime: '', passengers: 10, staffCount: 3, notes: '', tripType: 'round-trip' });
   };
 
   const handleDeleteTrip = (id: string) => {
@@ -234,6 +240,13 @@ export default function App() {
   const updatePassengers = (scheduleId: string, count: number) => {
     setSchedules(prev => prev.map(s => 
       s.id === scheduleId ? { ...s, passengers: count } : s
+    ));
+  };
+
+  // Handle staff count change
+  const updateStaffCount = (scheduleId: string, count: number) => {
+    setSchedules(prev => prev.map(s => 
+      s.id === scheduleId ? { ...s, staffCount: count } : s
     ));
   };
 
@@ -480,8 +493,9 @@ export default function App() {
                         return sum + (v ? v.capacity : 0);
                       }, 0);
                       
-                      const isOverCapacity = schedule.passengers > currentCapacity;
-                      const seatsRemaining = currentCapacity - schedule.passengers;
+                      const totalPassengers = schedule.passengers + (schedule.staffCount || 0);
+                      const isOverCapacity = totalPassengers > currentCapacity;
+                      const seatsRemaining = currentCapacity - totalPassengers;
 
                       return (
                         <tr key={schedule.id} className="hover:bg-slate-50 transition-colors print:hover:bg-white">
@@ -491,6 +505,9 @@ export default function App() {
                               {schedule.departTime} น.
                             </div>
                             <div className="text-xs text-slate-400 mt-1 print:text-slate-600">แข่ง: {schedule.matchTime}</div>
+                            <div className="text-xs font-bold mt-1 text-blue-700">
+                              {!schedule.tripType || schedule.tripType === 'round-trip' ? '[ไป-กลับ (รอรับ)]' : schedule.tripType === 'drop-off' ? '[ไปส่งอย่างเดียว]' : '[ไปรับกลับ]'}
+                            </div>
                           </td>
                           <td className="p-4 align-top print:border-r print:border-slate-800">
                             <p className="font-medium text-slate-800">{schedule.sport}</p>
@@ -500,15 +517,28 @@ export default function App() {
                           <td className="p-4 align-top print:border-r print:border-slate-800">
                             <div className="flex items-center gap-2">
                               {/* Interactive Input for Web */}
+                              <span className="text-xs text-slate-500 w-12">นกฬ.:</span>
                               <input 
                                 type="number" 
-                                min="1"
+                                min="0"
                                 value={schedule.passengers}
                                 onChange={(e) => updatePassengers(schedule.id, parseInt(e.target.value) || 0)}
-                                className="w-16 p-1.5 border border-slate-300 rounded text-center text-sm focus:ring-2 focus:ring-blue-500 outline-none print:hidden"
+                                className="w-16 p-1 border border-slate-300 rounded text-center text-sm focus:ring-2 focus:ring-blue-500 outline-none print:hidden"
                               />
                               {/* Static Text for Print */}
                               <span className="hidden print:inline font-bold">{schedule.passengers}</span>
+                              <span className="text-sm text-slate-500 print:text-black">คน</span>
+                            </div>
+                            <div className="flex items-center gap-2 mt-2">
+                              <span className="text-xs text-slate-500 w-12">จนท.:</span>
+                              <input 
+                                type="number" 
+                                min="0"
+                                value={schedule.staffCount || 0}
+                                onChange={(e) => updateStaffCount(schedule.id, parseInt(e.target.value) || 0)}
+                                className="w-16 p-1 border border-slate-300 rounded text-center text-sm focus:ring-2 focus:ring-blue-500 outline-none print:hidden"
+                              />
+                              <span className="hidden print:inline font-bold">{schedule.staffCount || 0}</span>
                               <span className="text-sm text-slate-500 print:text-black">คน</span>
                             </div>
                           </td>
@@ -524,7 +554,7 @@ export default function App() {
                                 </div>
                                 <div className="text-xs">
                                   {isOverCapacity 
-                                    ? `ขาดอีก ${schedule.passengers - currentCapacity} ที่นั่ง` 
+                                    ? `ขาดอีก ${totalPassengers - currentCapacity} ที่นั่ง` 
                                     : `ว่าง ${seatsRemaining} ที่นั่ง`}
                                 </div>
                               </div>
@@ -901,14 +931,18 @@ export default function App() {
                 <label className="block text-sm font-medium text-slate-700 mb-1">กีฬา / กิจกรรม</label>
                 <input required type="text" value={newTrip.sport} onChange={e => setNewTrip({...newTrip, sport: e.target.value})} className="w-full p-2 border border-slate-300 rounded-md focus:ring-2 focus:ring-blue-500 outline-none" placeholder="เช่น ฝึกซ้อมวอลเลย์บอล" />
               </div>
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-3 gap-4">
                 <div>
                   <label className="block text-sm font-medium text-slate-700 mb-1">สถานที่</label>
                   <input required type="text" value={newTrip.venue} onChange={e => setNewTrip({...newTrip, venue: e.target.value})} className="w-full p-2 border border-slate-300 rounded-md focus:ring-2 focus:ring-blue-500 outline-none" placeholder="เช่น โรงยิม 2" />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-slate-700 mb-1">จำนวนคน</label>
-                  <input required type="number" min="1" value={newTrip.passengers} onChange={e => setNewTrip({...newTrip, passengers: parseInt(e.target.value) || 0})} className="w-full p-2 border border-slate-300 rounded-md focus:ring-2 focus:ring-blue-500 outline-none" />
+                  <label className="block text-sm font-medium text-slate-700 mb-1">จำนวนนักกีฬา</label>
+                  <input required type="number" min="0" value={newTrip.passengers} onChange={e => setNewTrip({...newTrip, passengers: parseInt(e.target.value) || 0})} className="w-full p-2 border border-slate-300 rounded-md focus:ring-2 focus:ring-blue-500 outline-none" />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-slate-700 mb-1">จำนวน จนท.</label>
+                  <input required type="number" min="0" value={newTrip.staffCount} onChange={e => setNewTrip({...newTrip, staffCount: parseInt(e.target.value) || 0})} className="w-full p-2 border border-slate-300 rounded-md focus:ring-2 focus:ring-blue-500 outline-none" />
                 </div>
               </div>
               <div className="grid grid-cols-2 gap-4">
@@ -919,6 +953,23 @@ export default function App() {
                 <div>
                   <label className="block text-sm font-medium text-slate-700 mb-1">เวลาซ้อม/แข่ง</label>
                   <input required type="text" value={newTrip.matchTime} onChange={e => setNewTrip({...newTrip, matchTime: e.target.value})} className="w-full p-2 border border-slate-300 rounded-md focus:ring-2 focus:ring-blue-500 outline-none" placeholder="เช่น 09:00 - 11:00" />
+                </div>
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-slate-700 mb-2">ประเภทการเดินทาง</label>
+                <div className="flex flex-wrap gap-4">
+                  <label className="flex items-center gap-2 cursor-pointer">
+                    <input type="radio" name="tripType" value="round-trip" checked={newTrip.tripType === 'round-trip'} onChange={() => setNewTrip({...newTrip, tripType: 'round-trip'})} className="w-4 h-4 text-blue-600 focus:ring-blue-500" />
+                    <span className="text-sm text-slate-700">ไป-กลับ (รอรับ)</span>
+                  </label>
+                  <label className="flex items-center gap-2 cursor-pointer">
+                    <input type="radio" name="tripType" value="drop-off" checked={newTrip.tripType === 'drop-off'} onChange={() => setNewTrip({...newTrip, tripType: 'drop-off'})} className="w-4 h-4 text-blue-600 focus:ring-blue-500" />
+                    <span className="text-sm text-slate-700">ไปส่งอย่างเดียว</span>
+                  </label>
+                  <label className="flex items-center gap-2 cursor-pointer">
+                    <input type="radio" name="tripType" value="pick-up" checked={newTrip.tripType === 'pick-up'} onChange={() => setNewTrip({...newTrip, tripType: 'pick-up'})} className="w-4 h-4 text-blue-600 focus:ring-blue-500" />
+                    <span className="text-sm text-slate-700">ไปรับกลับ</span>
+                  </label>
                 </div>
               </div>
               <div>
@@ -978,9 +1029,18 @@ export default function App() {
                         <td className="p-3 border-r border-slate-300">
                           {schedule.sport}
                           <div className="text-xs text-slate-500 mt-1">แข่ง: {schedule.matchTime}</div>
+                          {(!schedule.tripType || schedule.tripType === 'round-trip') && (
+                            <span className="inline-block mt-1 px-2 py-0.5 bg-blue-100 text-blue-700 text-[10px] rounded-full print:border print:border-blue-300">ไป-กลับ (รอรับ)</span>
+                          )}
+                          {schedule.tripType === 'drop-off' && (
+                            <span className="inline-block mt-1 px-2 py-0.5 bg-orange-100 text-orange-700 text-[10px] rounded-full print:border print:border-orange-300">ไปส่งอย่างเดียว</span>
+                          )}
+                          {schedule.tripType === 'pick-up' && (
+                            <span className="inline-block mt-1 px-2 py-0.5 bg-emerald-100 text-emerald-700 text-[10px] rounded-full print:border print:border-emerald-300">ไปรับกลับ</span>
+                          )}
                         </td>
                         <td className="p-3 border-r border-slate-300">{schedule.venue}</td>
-                        <td className="p-3 border-r border-slate-300 text-center">{schedule.passengers}</td>
+                        <td className="p-3 border-r border-slate-300 text-center">{schedule.passengers + (schedule.staffCount || 0)}</td>
                         <td className="p-3 text-sm">{schedule.notes || '-'}</td>
                       </tr>
                     ))}
